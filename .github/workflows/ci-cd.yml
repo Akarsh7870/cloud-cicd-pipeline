@@ -17,6 +17,9 @@ jobs:
     needs: test
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
@@ -32,6 +35,9 @@ jobs:
           tags: ghcr.io/${{ github.repository }}:latest
   deploy:
     needs: build-and-push
+    # Runs only once an EC2 host is wired up: set the repo variable
+    # EC2_DEPLOY_ENABLED=true and the EC2_HOST / EC2_USER / EC2_SSH_KEY secrets.
+    if: vars.EC2_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Deploy over SSH (rolling restart of the container)
